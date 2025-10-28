@@ -29,6 +29,7 @@ const purify = DOMPurify(window);
  * Secção 2: Configurações Iniciais
  * ======================================= */
 const app = express();
+app.set('trust proxy', 1);
 app.use(helmet());     // Aplica Helmet primeiro
 const port = process.env.PORT || 3000; // Usa a porta do Render ou 3000 localmente
 
