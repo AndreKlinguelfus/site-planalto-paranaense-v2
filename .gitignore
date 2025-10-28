@@ -1,0 +1,6 @@
+# Ficheiros de configuração local e dependências
+node_modules/
+.env
+
+# Outros ficheiros que queiras ignorar (logs, uploads se não forem para o Git, etc.)
+# public/uploads/
