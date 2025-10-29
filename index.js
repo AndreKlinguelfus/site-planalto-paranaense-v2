@@ -7,6 +7,7 @@ require('dotenv').config(); // Carrega as variáveis do ficheiro .env (MUITO IMP
 
 const express = require('express');
 // const mysql = require('mysql2/promise'); // REMOVIDO
+const pgSession = require('connect-pg-simple')
 const { Pool } = require('pg');           // <-- ADICIONADO: Driver PostgreSQL
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
@@ -29,8 +30,28 @@ const purify = DOMPurify(window);
  * Secção 2: Configurações Iniciais
  * ======================================= */
 const app = express();
-app.use(helmet());     // Aplica Helmet primeiro
-const port = process.env.PORT || 3000; // Usa a porta do Render ou 3000 localmente
+
+// Configuração do Helmet com CSP ajustada para TinyMCE
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(), // Usa as diretivas padrão do Helmet
+        "script-src": ["'self'", "cdn.tiny.cloud"], // Permite scripts do próprio site ('self') E do CDN do TinyMCE
+        "style-src": ["'self'", "cdn.tiny.cloud", "fonts.googleapis.com", "'unsafe-inline'"], // Permite estilos do site, TinyMCE, Google Fonts e inline (necessário para alguns estilos do TinyMCE)
+        // Permite fontes do Google Fonts
+        "font-src": ["'self'", "fonts.gstatic.com"],
+         // Permite imagens do próprio site e de qualquer fonte (pode ser restringido se necessário)
+        "img-src": ["'self'", "data:", "*"],
+      },
+    },
+    // Opcional mas recomendado: desativa um header que pode dar problemas com CDNs às vezes
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin"} // Permite carregar recursos cross-origin como as fontes/css
+  })
+);
+
+const port = process.env.PORT || 3000;// Usa a porta do Render ou 3000 localmente
 
 app.set('view engine', 'ejs');
 app.set('views', './views');
@@ -51,12 +72,23 @@ if (process.env.UPLOAD_DIR) {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Cria o store de sessão ligado ao pool do PostgreSQL
+const sessionStore = new pgSession({
+    pool : pool,                // Reutiliza o pool de conexão existente
+    tableName : 'session'       // Nome da tabela que será criada no PG
+    // Podes adicionar outras opções aqui, como ttl (tempo de vida da sessão)
+});
+
 app.use(session({
+    store: sessionStore, // <-- USA O STORE DO POSTGRESQL
     secret: process.env.SESSION_SECRET || 'fallback-secret-muito-inseguro-trocar!',
     resave: false,
-    saveUninitialized: true,
-    // ATUALIZAÇÃO PARA HTTPS: 'secure: true' apenas em produção
-    cookie: { secure: process.env.NODE_ENV === 'production' }
+    saveUninitialized: true, // Mantém true ou false dependendo da tua necessidade
+    cookie: {
+        secure: process.env.NODE_ENV === 'production', // Mantém a configuração secure
+        httpOnly: true, // Boa prática de segurança (evita acesso via JS no browser)
+        maxAge: 1000 * 60 * 60 * 24 // Exemplo: sessão dura 1 dia (em milissegundos)
+    }
 }));
 
 // Middlewares CSRF
