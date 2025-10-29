@@ -29,9 +29,28 @@ const purify = DOMPurify(window);
  * Secção 2: Configurações Iniciais
  * ======================================= */
 const app = express();
-app.set('trust proxy', 1);
-app.use(helmet());     // Aplica Helmet primeiro
-const port = process.env.PORT || 3000; // Usa a porta do Render ou 3000 localmente
+
+// Configuração do Helmet com CSP ajustada para TinyMCE
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(), // Usa as diretivas padrão do Helmet
+        "script-src": ["'self'", "cdn.tiny.cloud"], // Permite scripts do próprio site ('self') E do CDN do TinyMCE
+        "style-src": ["'self'", "cdn.tiny.cloud", "fonts.googleapis.com", "'unsafe-inline'"], // Permite estilos do site, TinyMCE, Google Fonts e inline (necessário para alguns estilos do TinyMCE)
+        // Permite fontes do Google Fonts
+        "font-src": ["'self'", "fonts.gstatic.com"],
+         // Permite imagens do próprio site e de qualquer fonte (pode ser restringido se necessário)
+        "img-src": ["'self'", "data:", "*"],
+      },
+    },
+    // Opcional mas recomendado: desativa um header que pode dar problemas com CDNs às vezes
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin"} // Permite carregar recursos cross-origin como as fontes/css
+  })
+);
+
+const port = process.env.PORT || 3000;// Usa a porta do Render ou 3000 localmente
 
 app.set('view engine', 'ejs');
 app.set('views', './views');
