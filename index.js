@@ -7,6 +7,7 @@ require('dotenv').config(); // Carrega as variáveis do ficheiro .env (MUITO IMP
 
 const express = require('express');
 // const mysql = require('mysql2/promise'); // REMOVIDO
+const pgSession = require('connect-pg-simple')
 const { Pool } = require('pg');           // <-- ADICIONADO: Driver PostgreSQL
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
@@ -71,12 +72,23 @@ if (process.env.UPLOAD_DIR) {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Cria o store de sessão ligado ao pool do PostgreSQL
+const sessionStore = new pgSession({
+    pool : pool,                // Reutiliza o pool de conexão existente
+    tableName : 'session'       // Nome da tabela que será criada no PG
+    // Podes adicionar outras opções aqui, como ttl (tempo de vida da sessão)
+});
+
 app.use(session({
+    store: sessionStore, // <-- USA O STORE DO POSTGRESQL
     secret: process.env.SESSION_SECRET || 'fallback-secret-muito-inseguro-trocar!',
     resave: false,
-    saveUninitialized: true,
-    // ATUALIZAÇÃO PARA HTTPS: 'secure: true' apenas em produção
-    cookie: { secure: process.env.NODE_ENV === 'production' }
+    saveUninitialized: true, // Mantém true ou false dependendo da tua necessidade
+    cookie: {
+        secure: process.env.NODE_ENV === 'production', // Mantém a configuração secure
+        httpOnly: true, // Boa prática de segurança (evita acesso via JS no browser)
+        maxAge: 1000 * 60 * 60 * 24 // Exemplo: sessão dura 1 dia (em milissegundos)
+    }
 }));
 
 // Middlewares CSRF
