@@ -8,24 +8,30 @@
             <% if (articles && articles.length > 0) { %>
                 <% articles.forEach(artigo => { %>
                     <article class="article-box">
-                        <% if (artigo.image_url) { %>
+        
+                 <% if (artigo.image_url) { %>
                             <img src="<%= artigo.image_url %>" alt="<%= artigo.title %>" class="article-image">
                         <% } %>
-                        <div class="article-content-wrapper">
+                   
+      <div class="article-content-wrapper">
                             <% if (artigo.category) { %>
                                 <span class="article-category"><%= artigo.category %></span>
-                            <% } %>
+                           
+  <% } %>
                             <h2><a href="/artigo/<%= artigo.id %>"><%= artigo.title %></a></h2>
                             <div class="article-meta">
-                               <span>Por: <strong><%= artigo.author %></strong></span> |
+                               <span>Por: <strong><%= artigo.author %></strong></span> 
+ |
                                <span><%= new Date(artigo.created_at).toLocaleDateString('pt-BR') %></span>
                             </div>
                              <a href="/artigo/<%= artigo.id %>">Leia mais...</a>
                         </div>
-                    </article>
+           
+          </article>
                 <% }) %>
             <% } else { %>
-                <p>Nenhum artigo encontrado para o termo "<%= searchTerm %>". Tente pesquisar por outras palavras.</p>
+                <p>Nenhum artigo encontrado para o termo "<%= searchTerm %>".
+ Tente pesquisar por outras palavras.</p>
             <% } %>
         </div>
 

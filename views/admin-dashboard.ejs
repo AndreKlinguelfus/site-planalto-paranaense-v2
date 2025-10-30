@@ -11,35 +11,42 @@
 
         <h2>Gerir Artigos Publicados</h2>
         
-        <table class="admin-table">
+       
+ <table class="admin-table">
             <thead>
                 <tr>
                     <th>Título do Artigo</th>
                     <th>Autor</th>
                     <th>Categoria</th> <th>Ações</th>
-                </tr>
+       
+         </tr>
             </thead>
             <tbody>
                 <% if (articles.length > 0) { %>
                     <% articles.forEach(article => { %>
-                        <tr>
+                     
+   <tr>
                             <td><%= article.title %></td>
                             <td><%= article.author %></td>
                             <td><strong><%= article.category %></strong></td>
-                            <td>
+       
+                     <td>
                                 <a href="/admin/editar/<%= article.id %>" class="edit">[Editar]</a>
+                                
                                 <a href="/admin/apagar/<%= article.id %>" class="delete" onclick="return confirm('Tens a certeza que queres apagar este artigo? Esta ação não pode ser desfeita.');">
     [Apagar]
 </a>
                             </td>
                         </tr>
                     <% }) %>
-                <% } else { %>
+              
+  <% } else { %>
                     <tr>
                         <td colspan="4">Ainda não há artigos publicados.</td>
                     </tr>
                 <% } %>
-            </tbody>
+       
+     </tbody>
         </table>
 
     </main>

@@ -4,3 +4,7 @@ node_modules/
 
 # Outros ficheiros que queiras ignorar (logs, uploads se não forem para o Git, etc.)
 # public/uploads/
+# Elastic Beanstalk Files
+.elasticbeanstalk/*
+!.elasticbeanstalk/*.cfg.yml
+!.elasticbeanstalk/*.global.yml
