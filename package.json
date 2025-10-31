@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.921.0",
     "bcryptjs": "^3.0.2",
     "connect-pg-simple": "^10.0.0",
     "cookie-parser": "^1.4.7",
@@ -25,6 +26,7 @@
     "helmet": "^8.1.0",
     "jsdom": "^27.0.1",
     "multer": "^2.0.2",
+    "multer-s3": "^3.0.1",
     "mysql2": "^3.15.3",
     "pg": "^8.16.3"
   }

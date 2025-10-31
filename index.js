@@ -96,6 +96,18 @@ const s3 = new S3Client({
     }
 });
 
+// ***** INÍCIO DA CORREÇÃO *****
+// A função de filtro deve ser definida ANTES de ser usada.
+const imageFileFilter = (req, file, cb) => {
+    const allowedExtensions = /jpeg|jpg|png|gif|webp/;
+    const allowedMimeTypes = /image\/jpeg|image\/png|image\/gif|image\/webp/;
+    const extname = allowedExtensions.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedMimeTypes.test(file.mimetype);
+    if (mimetype && extname) { cb(null, true); }
+    else { cb(new Error('Apenas ficheiros de imagem (JPEG, PNG, GIF, WEBP) são permitidos!'), false); }
+};
+// ***** FIM DA CORREÇÃO *****
+
 const upload = multer({
     storage: multerS3({
         s3: s3,
@@ -111,19 +123,12 @@ const upload = multer({
              cb(null, uniqueName);
         }
     }),
-    fileFilter: imageFileFilter, // A tua função imageFileFilter (copia-a para aqui)
+    fileFilter: imageFileFilter, // Agora a função já existe
     limits: { fileSize: 5 * 1024 * 1024 }
 });
 
-// A tua função de filtro (copia-a do teu index.js original)
-const imageFileFilter = (req, file, cb) => {
-    const allowedExtensions = /jpeg|jpg|png|gif|webp/;
-    const allowedMimeTypes = /image\/jpeg|image\/png|image\/gif|image\/webp/;
-    const extname = allowedExtensions.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedMimeTypes.test(file.mimetype);
-    if (mimetype && extname) { cb(null, true); }
-    else { cb(new Error('Apenas ficheiros de imagem (JPEG, PNG, GIF, WEBP) são permitidos!'), false); }
-};
+// Esta função foi movida para cima
+// const imageFileFilter = (req, file, cb) => { ... };
 // --- Fim da Mudança ---
 
 const handleMulterError = (err, req, res, next) => { /* ... (o teu código de erro) ... */ };
