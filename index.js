@@ -8,7 +8,7 @@ const pgSession = require('connect-pg-simple')(session);
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const path = require('path');
-const helmet = require('helmet');
+//const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const { JSDOM } = require('jsdom');
@@ -34,7 +34,43 @@ const purify = DOMPurify(window);
 const app = express();
 app.set('trust proxy', 1);
 
-app.use(helmet(/* ... (o teu código helmet) ... */));
+// Configuração de Segurança (HELMET) com Políticas de Conteúdo (CSP)
+/*app.use(
+  helmet.contentSecurityPolicy({
+    directives: {
+      ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+      "script-src": [
+        "'self'", 
+        "https://cdn.jsdelivr.net", 
+        "https://cdnjs.cloudflare.com",
+        "https://cdn.tiny.cloud"
+      ],
+      "style-src": [
+        "'self'", 
+        "'unsafe-inline'", 
+        "https://cdn.jsdelivr.net", 
+        "https://cdnjs.cloudflare.com", 
+        "https://fonts.googleapis.com"
+      ],
+      "connect-src": [
+        "'self'", 
+        "https://cdn.tiny.cloud"
+      ],
+      "font-src": [
+        "'self'", 
+        "https://fonts.gstatic.com", 
+        "https://cdnjs.cloudflare.com"
+      ],
+      "img-src": [
+        "'self'", 
+        "data:", 
+        `https://${process.env.AWS_BUCKET_NAME}.s3.amazonaws.com`,
+        `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com`
+      ],
+      "frame-src": ["'self'", "https://cdn.tiny.cloud"]
+    },
+  })
+);*/
 
 const port = process.env.PORT || 3000;
 
@@ -88,13 +124,7 @@ app.use((req, res, next) => {
 
 // --- MUDANÇA: Configuração do Multer para S3 ---
 // Configura o S3 Client (v3)
-const s3 = new S3Client({
-    region: process.env.AWS_REGION, // ex: 'us-east-1'
-    credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
-    }
-});
+const s3 = new S3Client({});
 
 // ***** INÍCIO DA CORREÇÃO *****
 // A função de filtro deve ser definida ANTES de ser usada.
@@ -146,7 +176,7 @@ app.locals.categories = categoriesList;
  * Secção 6: Definição das Rotas
  * ======================================= */
 app.use('/', publicRoutes(pool));
-app.use('/', adminRoutes(pool, upload, loginLimiter, checkAuth, { body, validationResult, purify }));
+app.use('/', adminRoutes(pool, s3, upload, loginLimiter, checkAuth, { body, validationResult, purify }));
 
 /* =======================================
  * Secção 7: Gestão de Erros (404 e 500)

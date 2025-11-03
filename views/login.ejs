@@ -5,6 +5,14 @@
         <h2>Área de Administração</h2>
         <p>Por favor, insere as tuas credenciais para continuar.</p>
 
+        <%# [CÓDIGO NOVO] Adicione este bloco para mostrar erros %>
+        <% if (typeof error !== 'undefined' && error) { %>
+            <p style="color: red; background-color: #ffebee; border: 1px solid red; padding: 10px; border-radius: 4px;">
+                <%= error %>
+            </p>
+        <% } %>
+        <%# [FIM DO CÓDIGO NOVO] %>
+        
         <form action="/login" method="POST">
             
             <div class="form-group">
